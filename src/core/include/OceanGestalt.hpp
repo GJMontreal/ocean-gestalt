@@ -15,7 +15,9 @@
 #include "InputProcessor.hpp"
 #include "KeyExecutable.hpp"
 #include "OceanGestaltInterface.hpp"
+#include "DebugControls.hpp"
 #include "Model.hpp"
+#include "Scene.hpp"
 #include "WaveUI.hpp"
 #include "Moveable.hpp"
 #include "KeyExecutable.hpp"
@@ -41,15 +43,6 @@ class KeyBindings {
   std::vector<std::pair<int, Action>> getKeyBindings() const;
 };
 
-using OptionalMoveable = std::optional<std::shared_ptr<MoveableInterface>>;
-using OptionalDrawable = std::optional<std::shared_ptr<Drawable>>;
-  
-struct SceneElement{
-  std::string name;
-  OptionalDrawable drawable;
-  OptionalMoveable moveable;
-};
-
 static const std::vector<std::pair<int, Movement>> movementKeys{
     {GLFW_KEY_W, Movement::FORWARD}, {GLFW_KEY_S, Movement::BACKWARD},
     {GLFW_KEY_A, Movement::LEFT},    {GLFW_KEY_D, Movement::RIGHT},
@@ -71,6 +64,7 @@ class OceanGestalt final : public OceanGestaltInterface,
   void pauseSimulation(bool) override;
   void muteAudio(bool);
   bool getIsSimulating() const { return isRunning; };
+  DebugControls& debug() { return debugControls; };
   
  protected:
   void loop() override;
@@ -93,7 +87,6 @@ class OceanGestalt final : public OceanGestaltInterface,
   shared_ptr<Configuration> configuration;
   
   std::vector<SceneElement> sceneElements;
-  std::vector<SceneElement>::iterator currentElement;
 
   std::shared_ptr<Skybox> skybox;
 
@@ -101,34 +94,16 @@ class OceanGestalt final : public OceanGestaltInterface,
   double lastTime = 0.0;
   bool isRunning = true;
 
-  bool shouldRenderText = false;
-  double textVisibleTime = 0;
-
   FPSCounter fps;
 
   KeyBindings keyBindings;
+  DebugControls debugControls;
 
-  void saveScene();
-  void toggleNormalDisplay();
-  void toggleWireframe();
-  void toggleMesh();
-  void toggleDrawTriangles();
-  void toggleDrawLines();
-  void dumpUniforms();
-  void toggleFloating();
-  void toggleProbe();
-  void selectNextElement();
   void toggleFullscreen(GLFWwindow*);
-  void toggleDisplayText();
 
   void initUniformBuffers();
   void setUniformBuffers(mat4& projection, mat4& view) const;
-  void loadUniforms();
-  void generateUniforms();
 
-  void buildScene();
-  void renderText();
-  
   std::vector<std::function<void()>> onReadyCallbacks;
   std::vector<std::function<void(double time)>> renderThreadCallbacks;
 

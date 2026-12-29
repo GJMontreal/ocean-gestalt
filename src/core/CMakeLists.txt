@@ -35,6 +35,8 @@ add_library(app-core STATIC
   Drawable.cpp
   GltfModel.cpp
   Prop.cpp
+  DebugControls.cpp
+  SceneBuilder.cpp
   GerstnerWave.cpp
   WaveProbePass.cpp
   TextRenderer.cpp
