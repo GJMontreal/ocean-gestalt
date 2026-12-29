@@ -33,13 +33,16 @@ Wires together the main subsystems:
 - `RestServer` (native only) — CivetWeb HTTP API on port 8080
 
 ### Core rendering (`src/core/`, library `app-core`)
-`OceanGestalt` is the monolithic scene orchestrator. It owns:
-- The GLFW render loop (via `Application`)
-- Pre-passes: `ShadowPass`, `ReflectionPass`
-- Scene elements (`std::vector<SceneElement>`) — each has an optional `Drawable` and optional `Moveable`
-- UBO binding for matrices (`uboMatrices`) shared across shaders
+`OceanGestalt` runs the GLFW render loop (via `Application`) and delegates the rest:
+
+- `SceneBuilder` builds the scene from `Configuration`: camera, light, ocean, glTF props, skybox. Returns a `Scene` holding the element list plus camera, light, and skybox. `SceneElement` lives in `Scene.hpp`; each element has an optional `Drawable` and optional `Moveable`.
+- `DebugControls` owns per-element draw toggles, the element cursor, the HUD, and scene/uniform serialization. `OceanGestalt` exposes it through `debug()`.
+- `UniformBridge` owns the matrix UBO (native only; GLES has no uniform buffers). `ShadowPass` and `ReflectionPass` upload their own matrices during capture. `loop()` uploads the main matrices once per frame.
+- `ShadowPass` and `ReflectionPass` each own their whole capture block: matrix math, FBO, GL state, the element loop, and their UBO upload. Each exposes its derived matrix (`getLightSpaceMatrix`, `getReflectionMatrix`) for the main pass's `Uniforms`.
 
 Key rendering classes: `Ocean`, `Buoy`, `Sphere`, `Skybox`, `LODSurface`, `TextRenderer`.
+
+Sources are listed explicitly in `src/core/CMakeLists.txt`, not globbed. Add new `.cpp` files there by hand.
 
 `Ocean` drives Gerstner wave simulation. There are **two implementations in tension**: CPU (`GerstnerWave.cpp`) and GPU (shaders in `data/shader/` and `data/shader/webgl/`). These can diverge.
 
