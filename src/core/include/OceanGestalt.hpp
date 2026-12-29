@@ -27,6 +27,7 @@
 #include "FPSCounter.hpp"
 #include "ReflectionPass.hpp"
 #include "ShadowPass.hpp"
+#include "UniformBridge.hpp"
 
 using std::unique_ptr;
 using std::string;
@@ -78,12 +79,6 @@ class OceanGestalt final : public OceanGestaltInterface,
   int restorationWindowWidth = 0;
   int restorationWindowHeight = 0;
 
-  // shader matrix uniform
-  glm::mat4 projection = mat4(1.0);
-  glm::mat4 view = mat4(1.0);
-
-  GLuint uboMatrices;
-
   shared_ptr<Configuration> configuration;
   
   std::vector<SceneElement> sceneElements;
@@ -101,8 +96,7 @@ class OceanGestalt final : public OceanGestaltInterface,
 
   void toggleFullscreen(GLFWwindow*);
 
-  void initUniformBuffers();
-  void setUniformBuffers(mat4& projection, mat4& view) const;
+  UniformBridge uniformBridge;
 
   std::vector<std::function<void()>> onReadyCallbacks;
   std::vector<std::function<void(double time)>> renderThreadCallbacks;

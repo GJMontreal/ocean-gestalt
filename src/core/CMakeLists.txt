@@ -37,6 +37,7 @@ add_library(app-core STATIC
   Prop.cpp
   DebugControls.cpp
   SceneBuilder.cpp
+  UniformBridge.cpp
   GerstnerWave.cpp
   WaveProbePass.cpp
   TextRenderer.cpp

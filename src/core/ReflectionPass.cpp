@@ -1,5 +1,9 @@
 #include "ReflectionPass.hpp"
 
+#include "Uniforms.hpp"
+
+#include <glm/gtc/matrix_transform.hpp>
+
 ReflectionPass::ReflectionPass(int width, int height) : width(width), height(height) {
     init();
 }
@@ -42,4 +46,45 @@ void ReflectionPass::beginCapture() {
 void ReflectionPass::endCapture(int viewportW, int viewportH) {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glViewport(0, 0, viewportW, viewportH);
+}
+
+void ReflectionPass::capture(const std::vector<SceneElement>& elements,
+                             Skybox* skybox, const glm::mat4& projection,
+                             const glm::mat4& view, float time,
+                             const UniformBridge& bridge, int viewportW,
+                             int viewportH) {
+  glm::mat4 reflectY =
+      glm::scale(glm::mat4(1.0f), glm::vec3(1.0f, -1.0f, 1.0f));
+  glm::mat4 reflectedView = view * reflectY;
+  reflectionMatrix = projection * reflectedView;
+
+#ifndef __EMSCRIPTEN__
+  bridge.setMatrices(projection, reflectedView);
+#endif
+
+  beginCapture();
+#ifndef __EMSCRIPTEN__
+  glEnable(GL_CLIP_DISTANCE0);
+#endif
+  glFrontFace(GL_CW);
+
+  Uniforms reflUniforms{.projection = projection,
+                        .view = reflectedView,
+                        .time = time,
+                        .isReflectionPass = 1};
+
+  skybox->draw(reflUniforms);
+
+  for (auto& element : elements) {
+    if (element.name == "waves") continue;
+    if (element.drawable) {
+      (*element.drawable)->draw(reflUniforms);
+    }
+  }
+
+  glFrontFace(GL_CCW);
+#ifndef __EMSCRIPTEN__
+  glDisable(GL_CLIP_DISTANCE0);
+#endif
+  endCapture(viewportW, viewportH);
 }
