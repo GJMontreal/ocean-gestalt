@@ -116,6 +116,7 @@ class OceanGestalt final : public OceanGestaltInterface,
   void toggleDrawLines();
   void dumpUniforms();
   void toggleFloating();
+  void toggleProbe();
   void selectNextElement();
   void toggleFullscreen(GLFWwindow*);
   void toggleDisplayText();

@@ -24,6 +24,7 @@ class Camera;
 class Shader;
 class ShaderProgram;
 class TextRenderer;
+class WaveProbePass;
 
 // This is our application context
 // With the exception of the application, it should be held only weakly by other classes
@@ -65,6 +66,8 @@ class Configuration: public AppContextInterface, public std::enable_shared_from_
   //until we figure out how to handle this circularity
   vec3 lightPosition;
   std::shared_ptr<Light> light;
+
+  std::shared_ptr<WaveProbePass> waveProbe;
   
   std::shared_ptr<TextRenderer> textRenderer;
 

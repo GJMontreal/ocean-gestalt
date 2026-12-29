@@ -212,7 +212,7 @@ GLint ShaderProgram::setUniform(const std::string& name,
 GLint ShaderProgram::setUniform(const std::string& name, const vec2& v) {
   auto id = uniform(name);
   if(id > -1){
-    glUniform3fv(id, 1, value_ptr(v));
+    glUniform2fv(id, 1, value_ptr(v));
   }
   return id;
 }

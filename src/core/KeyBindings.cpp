@@ -18,6 +18,7 @@ std::vector<std::pair<int, Action>> KeyBindings::getKeyBindings() const {
     {GLFW_KEY_B, [](OceanGestalt* obj) { obj->dumpUniforms(); }},
     {GLFW_KEY_O, [](OceanGestalt* obj) { obj->saveScene(); }},
     {GLFW_KEY_T, [](OceanGestalt* obj) { obj->toggleFloating();}},
+    {GLFW_KEY_V, [](OceanGestalt* obj) { obj->toggleProbe();}},
     {GLFW_KEY_SLASH, [](OceanGestalt* obj) { obj->toggleDisplayText();}},
 #ifndef __EMSCRIPTEN__
     {GLFW_KEY_F, [](OceanGestalt* obj) { obj->toggleFullscreen(obj->getWindow()); }},

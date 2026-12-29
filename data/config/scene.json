@@ -48,9 +48,9 @@
         },
         {
             "angularDamping": 1.5,
-            "file": "mooring.glb",
+            "file": "beachball.glb",
             "floating": true,
-            "name": "mooring",
+            "name": "beachball",
             "position": {
                 "x": 0.0,
                 "y": 0.0,
@@ -62,10 +62,10 @@
                 "y": 0.0,
                 "z": 0.0
             },
-            "scale": 1.0,
+            "scale": 3.0,
             "shader": "model_gltf_pbr",
-            "spinTorqueScale": 2.0,
-            "tethered": true,
+            "spinTorqueScale": 1.0,
+            "tethered": false,
             "torsionalStiffness": 1.5
         }
     ],

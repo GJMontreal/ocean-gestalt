@@ -29,6 +29,7 @@ class Camera : public MoveableBase<Camera> {
   ~Camera() override = default;
 
   glm::vec3 getPosition() const { return moveable.position; };
+  int probeSlot = -1;
   float getPitch() const { return Pitch;};
   float getYaw() const { return Yaw;};
   float getZoom() const { return Zoom;};

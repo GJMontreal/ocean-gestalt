@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ocean Gestalt — architecture</title>
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --panel: #ffffff;
+    --ink: #1a1c1b;
+    --muted: #6b7280;
+    --line: #d8d5cd;
+    --accent: #10716c;
+    --accent-soft: #e3efed;
+    --warn: #8a5a12;
+    --warn-soft: #f6efe0;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14161a;
+      --panel: #1c1f24;
+      --ink: #e8e9e6;
+      --muted: #9aa0a6;
+      --line: #33383f;
+      --accent: #5cc9c1;
+      --accent-soft: #17302e;
+      --warn: #e0b072;
+      --warn-soft: #2a2318;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 64px 24px 96px;
+  }
+
+  header { margin-bottom: 56px; }
+
+  h1 {
+    font-size: 34px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
+
+  .lede {
+    font-size: 19px;
+    color: var(--muted);
+    margin: 0;
+    max-width: 60ch;
+  }
+
+  h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--accent);
+    margin: 56px 0 16px;
+    font-weight: 650;
+  }
+
+  p { margin: 0 0 16px; max-width: 68ch; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--accent-soft);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  .targets {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .targets li {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .targets b {
+    display: block;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .targets span {
+    display: block;
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .diagram {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 32px 28px;
+    margin: 28px 0;
+    overflow-x: auto;
+  }
+
+  .flow { min-width: 320px; }
+
+  .node {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 10px 14px;
+    text-align: center;
+  }
+
+  .node.primary {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .node b {
+    display: block;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .node span {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-family: var(--mono);
+  }
+
+  .row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .row .node { flex: 1; }
+
+  .conn {
+    width: 2px;
+    height: 20px;
+    background: var(--line);
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .conn::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid var(--line);
+  }
+
+  .conn.short { height: 14px; }
+
+  .boundary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 26px 0;
+  }
+
+  .boundary::before,
+  .boundary::after {
+    content: "";
+    flex: 1;
+    border-top: 1px dashed var(--accent);
+    opacity: 0.55;
+  }
+
+  .boundary em {
+    font-style: normal;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    font-weight: 650;
+  }
+
+  .plane-label {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-weight: 650;
+    margin-bottom: 14px;
+  }
+
+  .tree {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.85;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tree ul {
+    margin: 0;
+    padding: 0 0 0 18px;
+    list-style: none;
+    border-left: 1px solid var(--line);
+  }
+
+  .tree li { position: relative; }
+
+  .tree > li::before {
+    content: "";
+    position: absolute;
+    left: -18px;
+    top: 15px;
+    width: 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  .tree > ul > li::before { left: -18px; }
+
+  .tree b { font-weight: 600; }
+
+  .tree i {
+    font-style: normal;
+    color: var(--muted);
+  }
+
+  .seams {
+    display: grid;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .seam {
+    background: var(--warn-soft);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--warn);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+
+  .seam b {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+
+  .seam p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--muted);
+    max-width: none;
+  }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 560px) {
+    .wrap { padding: 40px 16px 64px; }
+    h1 { font-size: 27px; }
+    .diagram { padding: 22px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Ocean Gestalt architecture</h1>
+  <p class="lede">A real-time Gerstner wave simulation with two build targets over one core, and a REST control plane that tunes the simulation at runtime.</p>
+</header>
+
+<h2>Build targets</h2>
+<p><code>CMakeLists.txt</code> branches on <code>EMSCRIPTEN</code>. Both targets compile the same <code>src/core</code> and <code>src/api</code> sources.</p>
+<ul class="targets">
+  <li><b>app-core</b><span>GLFW window, scene, render passes</span></li>
+  <li><b>app-api</b><span>dot-path uniform access</span></li>
+  <li><b>app-rest</b><span>CivetWeb, native only</span></li>
+  <li><b>ocean-gestalt</b><span>executable, <code>src/main.cpp</code></span></li>
+</ul>
+<p>The web target builds to WASM and preloads <code>data/</code> into the binary with <code>--preload-file</code>. <code>src/rest</code> and <code>tests</code> are excluded from it.</p>
+
+<h2>The two planes</h2>
+<p>The system splits into a control plane that runs on whatever thread the HTTP request lands on, and a render plane that owns the GL context. <code>UniformState</code> is the boundary between them.</p>
+
+<div class="diagram">
+  <div class="flow">
+    <div class="plane-label">Control plane · any thread</div>
+
+    <div class="row">
+      <div class="node"><b>browser</b><span>web_ui · :8000</span></div>
+      <div class="node"><b>curl / script</b><span>HTTP</span></div>
+    </div>
+    <div class="conn"></div>
+
+    <div class="node"><b>RestServer</b><span>CivetWeb · :8080 · native only</span></div>
+    <div class="conn short"></div>
+    <div class="node"><b>PauseHandler · UniformHandler</b></div>
+    <div class="conn"></div>
+
+    <div class="node primary"><b>OceanApi</b><span>ApiAdapter</span></div>
+    <div class="conn short"></div>
+    <div class="node"><b>UniformPathHandler</b><span>splits "uniforms.gerstner.waves[0].heading"</span></div>
+    <div class="conn"></div>
+
+    <div class="node primary"><b>UniformState</b><span>IUniformStore · front queue → back queue</span></div>
+
+    <div class="boundary"><em>render thread</em></div>
+
+    <div class="plane-label">Render plane · owns the GL context</div>
+
+    <div class="node"><b>Application::run</b><span>OceanGestalt::loop</span></div>
+    <div class="conn"></div>
+
+    <div class="row">
+      <div class="node"><b>ShadowPass</b><span>2048²</span></div>
+      <div class="node"><b>ReflectionPass</b><span>512²</span></div>
+      <div class="node"><b>sceneElements[]</b><span>drawable-&gt;draw()</span></div>
+    </div>
+    <div class="conn"></div>
+
+    <div class="node"><b>ShaderProgram::setUniform</b></div>
+  </div>
+</div>
+
+<p>The uniform path is deliberately asynchronous. <code>UniformState::setUniform</code> pushes onto a front queue and optionally waits on a promise with a 50 ms timeout. <code>renderThreadCallback</code> swaps the queues and applies each value through <code>UniformDispatcher</code>, which resolves the right <code>setUniform</code> overload at compile time. GL work only ever happens on the render thread.</p>
+
+<p><code>UniformAnimator</code> closes the loop from the other side. A POST carrying <code>duration</code> registers an animation instead of setting a value. Each frame the render tick calls <code>animator->tick(time)</code>, which interpolates and calls back into <code>OceanApi::setValue</code>. Animations are keyed by path, so a new request for the same path replaces the running one.</p>
+
+<h2>Who owns what</h2>
+<p><code>Configuration</code> is the shared context. Everything else holds it by <code>weak_ptr</code>. It implements <code>AppContextInterface</code>, so the API layer can reach shaders and waves without knowing about <code>OceanGestalt</code>.</p>
+
+<div class="diagram">
+  <ul class="tree">
+    <li><b>main.cpp</b>
+      <ul>
+        <li><b>OceanGestalt</b> <i>Application · GLFW window + loop</i>
+          <ul>
+            <li><b>Configuration</b> <i>AppContextInterface · shared context</i>
+              <ul>
+                <li>shaders{} <i>name → ShaderProgram</i></li>
+                <li>waves[] <i>the Gerstner wave list</i></li>
+                <li>camera · light</li>
+                <li>textRenderer</li>
+              </ul>
+            </li>
+            <li><b>sceneElements[]</b> <i>{ name, optional&lt;Drawable&gt;, optional&lt;Moveable&gt; }</i>
+              <ul>
+                <li>camera · light · waves(Ocean)</li>
+                <li>glTF props · skybox</li>
+              </ul>
+            </li>
+            <li>ReflectionPass · ShadowPass · SurfAudio</li>
+            <li>uboMatrices <i>projection + view · native only</i></li>
+          </ul>
+        </li>
+        <li><b>UniformState</b> <i>IUniformStore · seeded from live shader introspection</i></li>
+        <li><b>OceanApi</b> <i>ApiAdapter</i></li>
+        <li><b>UniformAnimator</b></li>
+        <li><b>RestServer</b> <i>native only</i></li>
+      </ul>
+    </li>
+  </ul>
+</div>
+
+<p>Scene construction is config driven. <code>Configuration::loadScene</code> reads <code>data/config/scene.json</code> into <code>sceneModels</code>, and <code>buildScene</code> turns each entry into a <code>GltfModel</code> wrapped in a <code>Prop</code>. <code>Prop::preDraw</code> runs the buoyancy: it samples the CPU Gerstner evaluation at the prop's position and two offsets, builds a surface normal, and derives a tilt quaternion.</p>
+
+<h2>Where the seams are</h2>
+<div class="seams">
+  <div class="seam">
+    <b>Wave physics exists twice</b>
+    <p><code>GerstnerWave.cpp</code> computes displacement on the CPU for buoyancy. <code>gerstner.vert</code> computes it on the GPU for rendering. The same equations in two languages.</p>
+  </div>
+  <div class="seam">
+    <b>Shaders exist twice</b>
+    <p><code>data/shader/</code> and <code>data/shader/webgl/</code> hold parallel copies. The CMake web branch copies the WebGL directory into the preload bundle.</p>
+  </div>
+  <div class="seam">
+    <b>Uniforms have two writers</b>
+    <p><code>Ocean::drawMesh</code> pushes <code>time</code>, <code>lightPos</code> and the wave arrays every frame. <code>UniformState</code> pushes whatever arrived over REST. The render loop's explicit calls win, and nothing records that.</p>
+  </div>
+  <div class="seam">
+    <b>Two REST handlers are dead code</b>
+    <p><code>UpdateHandler</code> and <code>ApiDescriptionHandler</code> are not in <code>src/rest/CMakeLists.txt</code> and not registered in <code>RestServer::addHandlers</code>. Only <code>PauseHandler</code> and <code>UniformHandler</code> are live.</p>
+  </div>
+</div>
+
+<footer>
+  <code>ARCHITECTURE.md</code> in the repo root argues these same points at more length.
+</footer>
+
+</div>
+</body>
+</html>

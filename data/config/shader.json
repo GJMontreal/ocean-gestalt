@@ -67,6 +67,13 @@
         "vertex": "text.vert",
         "fragment": "text.frag"
     },
+    "wave_probe": {
+        "vertex": "wave_probe.vert",
+        "fragment": "wave_probe.frag",
+        "texture": {
+            "gustNoise": "gust_noise_512.png"
+        }
+    },
     "skybox": {
       "vertex":"skybox.vert",
       "fragment":"skybox.frag",

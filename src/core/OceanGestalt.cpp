@@ -12,6 +12,7 @@
 #include "GerstnerWave.hpp"
 #include "HeightMapGenerator.hpp"
 #include "WaveGenerator.hpp"
+#include "WaveProbePass.hpp"
 
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
@@ -40,6 +41,7 @@ OceanGestalt::OceanGestalt() : Application() {
   configuration = std::make_shared<Configuration>(
       CONFIGURATION_DIR "scene.json", CONFIGURATION_DIR "shader.json",
       CONFIGURATION_DIR "generator.json", CONFIGURATION_DIR "api.json");
+  configuration->waveProbe = std::make_shared<WaveProbePass>(configuration);
   buildScene();
  
   glEnable(GL_BLEND); 
@@ -73,6 +75,12 @@ void OceanGestalt::buildScene() {
   this->camera->setConfiguration(configuration);
   this->camera->getMoveable().movementSpeed = 10.f;
   this->camera->getMoveable().setIsFloating(true);
+  if (configuration->waveProbe) {
+    this->camera->probeSlot = configuration->waveProbe->addSlot(
+        [camera = this->camera]() -> glm::vec2 {
+          return glm::vec2(camera->getPosition().x, camera->getPosition().z);
+        });
+  }
 
   sceneElements.emplace_back(SceneElement{"camera",std::nullopt,this->camera});
   
@@ -159,10 +167,12 @@ void OceanGestalt::loop() {
 
   auto uniformTime = static_cast<float>(std::fmod(elapsedTime, TIME_WRAP_WINDOW));
 
+  configuration->waveProbe->render(uniformTime);
+
   projection = glm::perspective(glm::radians(getCamera()->getZoom()),
                                 getWindowRatio(), 0.1f, 200.f);
 
-  view = camera->getViewMatrix(elapsedTime);
+  view = camera->getViewMatrix(uniformTime);
   
   Uniforms uniforms{.projection = projection, .view = view, .time = uniformTime};
 
@@ -380,6 +390,14 @@ void OceanGestalt::toggleFloating() {
 
 void OceanGestalt::toggleDisplayText() {
   shouldRenderText = true;
+}
+
+void OceanGestalt::toggleProbe() {
+  auto probe = configuration->waveProbe;
+  if (!probe) return;
+  probe->setEnabled(!probe->enabled());
+  std::cout << "Wave probe " << (probe->enabled() ? "enabled" : "disabled")
+            << std::endl;
 }
 
 void OceanGestalt::selectNextElement() {

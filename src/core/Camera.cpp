@@ -1,6 +1,7 @@
 #include "Camera.hpp"
 
 #include "GerstnerWave.hpp"
+#include "WaveProbePass.hpp"
 
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -27,7 +28,13 @@ mat4 Camera::getViewMatrix(double time) const {
   auto position = getPosition();
   
   if(auto locked = context.lock(); moveable.getIsFloating() && locked){
-    auto waveOffset = evaluateGerstnerWaves(locked->getWaves(), glm::vec2(position.x,position.z), time);
+    auto probe = locked->waveProbe;
+    glm::vec3 waveOffset;
+    if (probe && probeSlot >= 0 && probe->available()) {
+      waveOffset = probe->displacement(probeSlot);
+    } else {
+      waveOffset = evaluateGerstnerWaves(locked->getWaves(), glm::vec2(position.x,position.z), time);
+    }
     view = glm::lookAt(position + waveOffset, position + waveOffset + Front, Up);
   }else{
     view = glm::lookAt(position, position + Front, Up);

@@ -36,6 +36,7 @@ add_library(app-core STATIC
   GltfModel.cpp
   Prop.cpp
   GerstnerWave.cpp
+  WaveProbePass.cpp
   TextRenderer.cpp
   Skybox.cpp
   HeightMapGenerator.cpp

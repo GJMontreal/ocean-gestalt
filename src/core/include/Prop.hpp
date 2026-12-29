@@ -28,6 +28,7 @@ private:
   friend MoveableBase<Prop>;
   Moveable moveable;
   glm::quat lastRotation;
+  int probeSlot = -1;
 
   std::shared_ptr<Drawable> drawable;
   std::weak_ptr<Configuration> context;
