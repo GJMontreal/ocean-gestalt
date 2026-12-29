@@ -6,6 +6,7 @@
 #include "Wave.hpp"
 #include "glError.hpp"
 
+#include <cmath>
 #include <iostream>
 
 #ifdef __EMSCRIPTEN__
@@ -195,7 +196,8 @@ glm::vec3 WaveProbePass::displacement(int slot) const {
     return glm::vec3(0.0f);
   }
   const float* p = &data[slot * 4];
-  return glm::vec3(p[0], p[1], p[2]);
+  glm::vec3 v(p[0], p[1], p[2]);
+  return (std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z)) ? v : glm::vec3(0.0f);
 }
 
 glm::vec3 WaveProbePass::normal(int slot) const {
@@ -203,5 +205,6 @@ glm::vec3 WaveProbePass::normal(int slot) const {
     return glm::vec3(0.0f, 1.0f, 0.0f);
   }
   const float* p = &data[(NUM_SLOTS + slot) * 4];
-  return glm::vec3(p[0], p[1], p[2]);
+  glm::vec3 v(p[0], p[1], p[2]);
+  return (std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z)) ? v : glm::vec3(0.0f, 1.0f, 0.0f);
 }
