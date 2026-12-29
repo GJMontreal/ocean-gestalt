@@ -67,8 +67,11 @@ The Hugo project uses a local `replace` directive in `go.mod` pointing at `../oc
 
 ```
 git clone <repo>
-git submodule update --init --recursive
+cd ocean-gestalt
+./setup.sh
 ```
+
+`setup.sh` initializes the submodules and applies a patch to glew so it configures on macOS 16+, where the AGL library was removed.
 
 Build:
 ```
