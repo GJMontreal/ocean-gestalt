@@ -44,7 +44,9 @@ Key rendering classes: `Ocean`, `Buoy`, `Sphere`, `Skybox`, `LODSurface`, `TextR
 
 Sources are listed explicitly in `src/core/CMakeLists.txt`, not globbed. Add new `.cpp` files there by hand.
 
-`Ocean` drives Gerstner wave simulation. There are **two implementations in tension**: CPU (`GerstnerWave.cpp`) and GPU (shaders in `data/shader/` and `data/shader/webgl/`). These can diverge.
+`Ocean` drives Gerstner wave simulation. There are two evaluations of the same wave math: CPU (`GerstnerWave.cpp`) and GPU (`wave_probe` shaders in `data/shader/` and `data/shader/webgl/`). They agree on the core Gerstner terms (k, deep-water dispersion, normalized direction, phase, amplitude/steepness displacement). The GPU path additionally applies gust displacement from a noise texture; the CPU path does not.
+
+`WaveProbePass` is the GPU path. It evaluates the wave shader at consumer query points (camera, floating props) and reads the results back, so buoyancy rides the rendered surface. It is the primary path. The CPU evaluation is the fallback used when the probe is unavailable: the `wave_probe` shader is missing, `EXT_color_buffer_float` is unavailable (WebGL2 needs it to render to 32-bit float textures), the FBO fails to complete, or the user disables the probe with V. `VELOCITY_SCALE` in `wave_probe.frag` is a GPU-only knob with no CPU counterpart; changing it desyncs the fallback.
 
 ### API layer (`src/api/`, library `app-api`)
 Hierarchical dot-path uniform access (e.g. `"gust.heading"`, `"buoy.position"`). The REST server maps URL paths (`/`) to these dot-paths. `ApiValue` is a type-safe variant; `UniformValue` wraps GLM types. Conversion: `apiToUniform()` / `uniformToApi()`.
