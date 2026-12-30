@@ -21,7 +21,6 @@ add_library(app-core STATIC
   Configuration.cpp
   Serialization.cpp
   Camera.cpp
-  WaveUI.cpp
   WaveGenerator.cpp
   Light.cpp
   Moveable.cpp

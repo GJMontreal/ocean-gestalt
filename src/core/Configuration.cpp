@@ -359,7 +359,7 @@ void Configuration::setInitialUniformState(const ApiAdapter& api){
 }
 
 std::shared_ptr<WaveInterface> Configuration::getWaveInterface() {
-  return nullptr;
+  return std::make_shared<WaveInterface>();
 }
 
 std::vector<std::shared_ptr<Wave>>& Configuration::getWaves() {

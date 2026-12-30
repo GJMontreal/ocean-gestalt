@@ -409,12 +409,16 @@ void GltfModel::drawMesh(Uniforms& uniforms, Transform transform) {
 #endif
 
   const auto& waves = configuration->getWaves();
-  for (int i = 0; i < (int)waves.size(); i++) {
-    shader->setUniform(string_format("waves[%d].amplitude",  i), waves[i]->amplitude);
-    shader->setUniform(string_format("waves[%d].wavelength", i), waves[i]->wavelength);
-    shader->setUniform(string_format("waves[%d].steepness",  i), waves[i]->steepness);
-    shader->setUniform(string_format("waves[%d].phase",      i), waves[i]->phase);
-    shader->setUniform(string_format("waves[%d].direction",  i), glm::vec3(waves[i]->direction, 0.0f));
+  int waveGeneration = Wave::generation();
+  if (shader->getLastWaveGeneration() != waveGeneration) {
+    for (int i = 0; i < (int)waves.size(); i++) {
+      shader->setUniform(string_format("waves[%d].amplitude",  i), waves[i]->amplitude.load());
+      shader->setUniform(string_format("waves[%d].wavelength", i), waves[i]->wavelength.load());
+      shader->setUniform(string_format("waves[%d].steepness",  i), waves[i]->steepness.load());
+      shader->setUniform(string_format("waves[%d].phase",      i), waves[i]->phase.load());
+      shader->setUniform(string_format("waves[%d].direction",  i), glm::vec3(waves[i]->direction.load(), 0.0f));
+    }
+    shader->setLastWaveGeneration(waveGeneration);
   }
 
   for (auto& prim : primitives) {

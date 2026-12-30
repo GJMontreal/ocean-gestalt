@@ -54,17 +54,17 @@ void Ocean::setWaveUniforms(const vector<shared_ptr<Wave>>& waves,
   for( const shared_ptr<Wave> wave: waves){
     std::string uniformName = string_format("waves[%i].amplitude", i);
 
-    program->setUniform(uniformName, wave->amplitude);
+    program->setUniform(uniformName, wave->amplitude.load());
 
     uniformName = string_format("waves[%i].steepness", i);
-    program->setUniform(uniformName, wave->steepness);
+    program->setUniform(uniformName, wave->steepness.load());
 
     uniformName = string_format("waves[%i].wavelength", i);
-    program->setUniform(uniformName, wave->wavelength);
+    program->setUniform(uniformName, wave->wavelength.load());
 
     //why is this a vec3?
     uniformName = string_format("waves[%i].direction", i);
-    program->setUniform(uniformName, glm::vec3(wave->direction, 0));
+    program->setUniform(uniformName, glm::vec3(wave->direction.load(), 0));
 
     i++;
   }

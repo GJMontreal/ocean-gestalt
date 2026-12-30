@@ -38,11 +38,10 @@ void to_json(json& j, const Configuration& configuration) {
 }
 
 void to_json(json& j, shared_ptr<Wave> p) {
-  auto wave = (*p.get());
-  j = json{{"amplitude", wave.amplitude},
-           {"wavelength", wave.wavelength},
-           {"heading", wave.heading},
-           {"steepness", wave.steepness}};
+  j = json{{"amplitude", p->amplitude.load()},
+           {"wavelength", p->wavelength.load()},
+           {"heading", p->heading},
+           {"steepness", p->steepness.load()}};
 }
 
 // Wave

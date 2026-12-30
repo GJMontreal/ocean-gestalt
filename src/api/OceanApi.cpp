@@ -20,7 +20,7 @@ OceanApi::OceanApi(std::shared_ptr<OceanGestaltInterface> app, std::shared_ptr<U
   auto waves = context.getWaves();
 
   auto handler = std::make_unique<UniformPathHandler>(state,keys);
-  handler->syncWaveFunction = [&waveInterface,waves](const std::string& path, const ApiValue& value ){
+  handler->syncWaveFunction = [waveInterface,waves](const std::string& path, const ApiValue& value ){
     waveInterface->setWaveParameters(waves, path, value);
   };
   pathHandlers.push_back(std::move(handler));

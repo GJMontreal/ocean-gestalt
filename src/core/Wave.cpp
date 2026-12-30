@@ -7,10 +7,10 @@
 
 
 WaveSerialized::WaveSerialized(const Wave& wave){
-  amplitude = wave.amplitude;
-  wavelength = wave.wavelength;
+  amplitude = wave.amplitude.load();
+  wavelength = wave.wavelength.load();
   heading = wave.heading;
-  steepness = wave.steepness;
+  steepness = wave.steepness.load();
 }
 
 Wave::Wave(const WaveSerialized& serialized) {
@@ -18,8 +18,7 @@ Wave::Wave(const WaveSerialized& serialized) {
   wavelength = serialized.wavelength;
   heading = serialized.heading;
   float radians = glm::radians(heading);
-  direction.y = sin(radians);
-  direction.x = cos(radians); 
+  direction = glm::vec2(cos(radians), sin(radians));
   steepness = serialized.steepness;
 }
 
@@ -29,13 +28,12 @@ Wave::Wave(float anAmplitude, float aWavelength, float aHeading, float aSteepnes
   wavelength = aWavelength;
   heading = aHeading;
   float radians = glm::radians(aHeading);
-  direction.y = sin(radians);
-  direction.x = cos(radians);
+  direction = glm::vec2(cos(radians), sin(radians));
   steepness = aSteepness;
 }
 
 float Wave::getVelocity() const {
-  return 2.0f * (float)M_PI / wavelength;
+  return 2.0f * (float)M_PI / wavelength.load();
 }
 
 void WaveInterface::setWaveParameters(std::vector<std::shared_ptr<Wave>> waves,

@@ -107,14 +107,14 @@ void WaveProbePass::render(float time) {
   for (int i = 0; i < waveCount; i++) {
     const auto& wave = waves[i];
     program->setUniform(string_format("waves[%i].amplitude", i),
-                        wave->amplitude);
+                        wave->amplitude.load());
     program->setUniform(string_format("waves[%i].steepness", i),
-                        wave->steepness);
+                        wave->steepness.load());
     program->setUniform(string_format("waves[%i].wavelength", i),
-                        wave->wavelength);
-    program->setUniform(string_format("waves[%i].phase", i), wave->phase);
+                        wave->wavelength.load());
+    program->setUniform(string_format("waves[%i].phase", i), wave->phase.load());
     program->setUniform(string_format("waves[%i].direction", i),
-                        glm::vec3(wave->direction, 0));
+                        glm::vec3(wave->direction.load(), 0));
   }
 
   uploadGust();

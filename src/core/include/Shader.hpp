@@ -103,11 +103,16 @@ class ShaderProgram {
 
   GLuint loadCubemap(const std::string& path, const std::string& uniformName, GLuint unit = 1);
 
+  // Wave generation this program last received. -1 means never uploaded.
+  int getLastWaveGeneration() const { return lastWaveGeneration; }
+  void setLastWaveGeneration(int gen) { lastWaveGeneration = gen; }
+
   ~ShaderProgram();
 
  private:
   ShaderProgram();
 
+  int lastWaveGeneration = -1;
   std::map<std::string, GLint> uniforms;
   std::map<std::string, GLint> attributes;
   

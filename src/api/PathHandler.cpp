@@ -53,13 +53,21 @@ ParsedUniformPath UniformPathHandler::parseUniformPath(
         result.externalPath += "heading";
         result.convertHeading = true;
         if(simRelated){
-          *result.simulationPath += "direction";
+          if (result.simulationPath) {
+            *result.simulationPath += "direction";
+          } else {
+            result.simulationPath = "direction";
+          }
         }
       } else {
         result.internalPath += *partIt;
         result.externalPath += *partIt;
         if(simRelated){
-          result.simulationPath = *result.simulationPath + *partIt;
+          if (result.simulationPath) {
+            *result.simulationPath += *partIt;
+          } else {
+            result.simulationPath = *partIt;
+          }
         }
       }
     }

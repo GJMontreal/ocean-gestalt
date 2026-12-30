@@ -9,6 +9,7 @@ add_executable(unit_tests
   test_uniformAnimator.cpp
   test_uniformValue.cpp
   test_wave.cpp
+  test_oceanApi.cpp
   test_restPathHandler.cpp
   test_patternMatch.cpp
   test_prop_spin.cpp

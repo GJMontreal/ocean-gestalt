@@ -158,8 +158,8 @@ TEST_CASE("handlePost: bool value stored as bool") {
 TEST_CASE("handlePost: unrecognised type returns nullopt") {
   RecordingApi api;
   TestableUniformHandler handler(api, nullptr);
-  // plain integer — not in the handler list
-  auto result = handler.callHandlePost("uniforms.uFog", nlohmann::json(42), std::nullopt);
+  // a string matches no handler (number, array, boolean)
+  auto result = handler.callHandlePost("uniforms.uFog", nlohmann::json("not a number"), std::nullopt);
   CHECK_FALSE(result.has_value());
 }
 
