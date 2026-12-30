@@ -20,7 +20,7 @@ Buoyancy used to be computed on the CPU in `GerstnerWave.cpp` and could diverge 
 Every shader exists twice: `data/shader/` and `data/shader/webgl/`. The differences are mostly mechanical — `in/out` vs attribute/varying, UBO vs flat uniforms, `gl_ClipDistance`. Changes have to be applied by hand to both. A preprocessor pass or build-time generation step that produces the WebGL versions from the desktop versions would eliminate an entire class of maintenance burden.
 
 ### Uniform setting has two competing paths
-Some uniforms are pushed explicitly every frame in `drawMesh()` — `time`, `lightPos`, `viewPos`, all ten wave arrays. Others come through the REST/uniform-state system. The explicit `drawMesh()` calls silently win and can't be overridden at runtime. The boundary between "owned by the render loop" and "tunable at runtime" is implicit and undocumented.
+`time`, `lightPos`, `viewPos`, and `isReflectionPass` are pushed explicitly in `drawMesh()` and are not part of the `Wave` or uniform-state system. They can't be overridden at runtime through the same mechanism. The boundary between "owned by the render loop" and "tunable at runtime" is implicit and undocumented for them.
 
 ### Web UI configs are a manually-maintained shadow of the shaders
 Adding a uniform to a shader and a default to `uniforms_min.json` still doesn't make it appear in the UI — you also have to update the relevant `*.json` page config by hand. The REST API already has the full uniform list (it seeds from the shader programs at startup). The web UI could query that and render controls dynamically, eliminating `buoy.json`, `gust.json`, etc. as a maintenance concern entirely.
