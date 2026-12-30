@@ -39,7 +39,7 @@ class Camera : public MoveableBase<Camera> {
   void ProcessMouseMovement(float xoffset,
                             float yoffset,
                             GLboolean constrainPitch = true);
-  mat4 getViewMatrix(double time) const;
+  mat4 getViewMatrix() const;
 
   const MoveDirection& getMoveDirection() const { return moveDirection; };
   MoveDirection& getMoveDirection() { return this->moveDirection; };

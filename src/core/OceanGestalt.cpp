@@ -98,7 +98,7 @@ void OceanGestalt::loop() {
   auto projection = glm::perspective(glm::radians(getCamera()->getZoom()),
                                      getWindowRatio(), 0.1f, 200.f);
 
-  auto view = camera->getViewMatrix(uniformTime);
+  auto view = camera->getViewMatrix();
 
   Uniforms uniforms{.projection = projection, .view = view, .time = uniformTime};
 

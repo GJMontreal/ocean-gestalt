@@ -1,6 +1,5 @@
 #include "Camera.hpp"
 
-#include "GerstnerWave.hpp"
 #include "WaveProbePass.hpp"
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -23,17 +22,15 @@ Camera::Camera(vec3 position, vec3 up, float yaw, float pitch, float zoom)
 }
 
 // returns the view matrix calculated using Euler Angles and the LookAt Matrix
-mat4 Camera::getViewMatrix(double time) const {
+mat4 Camera::getViewMatrix() const {
   glm::mat4 view;
   auto position = getPosition();
   
   if(auto locked = context.lock(); moveable.getIsFloating() && locked){
     auto probe = locked->waveProbe;
-    glm::vec3 waveOffset;
+    glm::vec3 waveOffset(0.0f);
     if (probe && probeSlot >= 0 && probe->available()) {
       waveOffset = probe->displacement(probeSlot);
-    } else {
-      waveOffset = evaluateGerstnerWaves(locked->getWaves(), glm::vec2(position.x,position.z), time);
     }
     view = glm::lookAt(position + waveOffset, position + waveOffset + Front, Up);
   }else{
