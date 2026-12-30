@@ -18,20 +18,17 @@ Honest assessment of the current state and where the seams are showing.
 ### Shader duplication
 Every shader exists twice: `data/shader/` and `data/shader/webgl/`. The differences are mostly mechanical — `in/out` vs attribute/varying, UBO vs flat uniforms, `gl_ClipDistance`. Changes have to be applied by hand to both. A preprocessor pass or build-time generation step that produces the WebGL versions from the desktop versions would eliminate an entire class of maintenance burden.
 
-### Uniform setting has two competing paths
-`time`, `lightPos`, `viewPos`, and `isReflectionPass` are pushed explicitly in `drawMesh()` and are not part of the `Wave` or uniform-state system. They can't be overridden at runtime through the same mechanism. The boundary between "owned by the render loop" and "tunable at runtime" is implicit and undocumented for them.
-
 ### Web UI configs are a manually-maintained shadow of the shaders
 Adding a uniform to a shader and a default to `uniforms_min.json` still doesn't make it appear in the UI — you also have to update the relevant `*.json` page config by hand. The REST API already has the full uniform list (it seeds from the shader programs at startup). The web UI could query that and render controls dynamically, eliminating `buoy.json`, `gust.json`, etc. as a maintenance concern entirely.
 
 ### Path routing has sharp edges
 The `/` → `.` URL normalization combined with dotted JSON keys having semantic meaning is non-obvious. `"gust.heading"` as a JSON key encodes something specific about the resulting URL structure. The `heading` → `direction` conversion is hardcoded as a string comparison in `parseUniformPath`. The comment in that function already says "this seems very fragile." It is.
 
-### Wave uniforms set as individual calls
-`GltfModel::drawMesh` makes ~50 individual `glUniform` calls per frame for the wave array, gated by a generation counter that skips the upload when no wave parameter has changed. Not a correctness issue but it adds up. A UBO for wave parameters would be cleaner and faster, and would make the wave data accessible to all shaders without redundant uploads.
+### Uniforms are set by hand in each drawable
+`time`, `lightPos`, `viewPos`, and `isReflectionPass` are pushed explicitly in every `drawMesh` and are not part of the `Wave` or uniform-state system. The boundary between "owned by the render loop" and "tunable at runtime" is implicit and undocumented. The wave block is gated by a generation counter and only uploads when a wave parameter changes, so the per-frame call count is small and not a performance concern. The cost is duplication. Adding a common uniform means touching every `drawMesh` that needs it. A shared helper, or a UBO for the common set and the wave array, would remove the repetition. GLES2 has no uniform buffers, so the WebGL path would keep the explicit calls or need a fallback.
 
 ---
 
 ## The underlying pattern
 
-Most of these share the same root cause: the project grew organically and the abstractions haven't been revisited to match what the system actually became. The REST API and uniform system are sophisticated enough that a lot of the manual scaffolding — explicit per-frame uniform setting, duplicate shader maintenance, manually-curated UI configs — could be replaced or generated. The bones are good; it needs a pass where the seams are closed.
+Most of these share the same root cause: the project grew organically and the abstractions haven't been revisited to match what the system actually became. The REST API and uniform system are sophisticated enough that a lot of the manual scaffolding — duplicate shader maintenance, manually-curated UI configs, hand-set uniforms repeated across drawables — could be replaced or generated. The bones are good; it needs a pass where the seams are closed.
