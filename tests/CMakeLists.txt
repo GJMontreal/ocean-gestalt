@@ -12,15 +12,17 @@ add_executable(unit_tests
   test_restPathHandler.cpp
   test_patternMatch.cpp
   test_prop_spin.cpp
+  test_shader_config.cpp
 )
 
 set_property(TARGET unit_tests PROPERTY CXX_STANDARD 17)
 target_compile_features(unit_tests PRIVATE cxx_std_17)
 target_compile_options(unit_tests PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-std=c++17>)
 
-target_include_directories(unit_tests PRIVATE 
+target_include_directories(unit_tests PRIVATE
   ${CMAKE_SOURCE_DIR}/src/api
   ${CMAKE_SOURCE_DIR}/src/core/include
+  ${CMAKE_BINARY_DIR}/src/core
   ${CMAKE_SOURCE_DIR}/lib/doctest
 )
 
